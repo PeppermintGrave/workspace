@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071216">
+<link rel="icon" type="image/png" href="favicon.png">
 <title>PeppermintGrave — Creator Workspace</title>
 <meta name="description" content="The personal creator workspace of PeppermintGrave. Music, gaming, code, projects and creative experiments.">
-<link rel="icon" type="image/png" href="favicon.png">
 <style>
 @font-face{font-family:"MergedFont";src:url("https://raw.githubusercontent.com/PeppermintGrave/custom-font/main/MergedFont.ttf") format("truetype");font-display:swap}
 *{font-family:"MergedFont",sans-serif!important}
@@ -56,9 +56,7 @@ h1{font-size:clamp(42px,6vw,78px);line-height:.98;letter-spacing:-.07em;margin:2
     <div class="hero-cta"><button class="btn primary" data-go="music">Explore the music ↓</button><button class="btn" data-go="projects">View projects ↗</button></div>
   </div>
   <div class="scene-wrap">
-    <div class="orbit-caption">ARCHIVE CORE // INTERACTIVE 3D</div>
-    <canvas id="scene"></canvas>
-    <div class="scene-label">DRAG TO ROTATE · MOVE TO EXPLORE</div><div class="scene-hint">THREE.JS EXPERIENCE</div>
+    <canvas id="scene" aria-label="Interactive 3D globe"></canvas>
   </div>
 </section>
 
@@ -162,18 +160,14 @@ const core=new THREE.Group();scene.add(core);
 const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(1.23,4),new THREE.MeshPhysicalMaterial({color:0x17464c,metalness:.72,roughness:.22,transmission:.12,thickness:1,clearcoat:1,emissive:0x062a30,emissiveIntensity:.7}));
 core.add(orb);
 const wire=new THREE.Mesh(new THREE.IcosahedronGeometry(1.31,2),new THREE.MeshBasicMaterial({color:0x8be8e8,wireframe:true,transparent:true,opacity:.22}));core.add(wire);
-for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.75+i*.25,.008,8,180),new THREE.MeshBasicMaterial({color:i===1?0x70bdc8:0x8be8e8,transparent:true,opacity:.45-i*.08}));ring.rotation.set(.7+i*.55,.25+i*.35,.2);core.add(ring)}
-const particleGeo=new THREE.BufferGeometry(),positions=[];
-for(let i=0;i<850;i++){const r=2.3+Math.random()*3.7,a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1);positions.push(r*Math.sin(b)*Math.cos(a),r*Math.sin(b)*Math.sin(a),r*Math.cos(b))}
-particleGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-const particles=new THREE.Points(particleGeo,new THREE.PointsMaterial({color:0x8be8e8,size:.018,transparent:true,opacity:.7}));scene.add(particles);
+
 let pointerDown=false,lastX=0,lastY=0,rotX=0,rotY=0,targetX=0,targetY=0;
 canvas.addEventListener('pointerdown',e=>{pointerDown=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointerup',()=>pointerDown=false);
 canvas.addEventListener('pointermove',e=>{if(pointerDown){targetY+=(e.clientX-lastX)*.006;targetX+=(e.clientY-lastY)*.006;lastX=e.clientX;lastY=e.clientY}else{targetY+=(e.clientX/canvas.clientWidth-.5)*.0008}});
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(canvas);
-function animate(t){requestAnimationFrame(animate);rotX+=(targetX-rotX)*.055;rotY+=(targetY-rotY)*.055;core.rotation.x=rotX+Math.sin(t*.00025)*.08;core.rotation.y=rotY+t*.00012;particles.rotation.y=-t*.000025;particles.rotation.x=Math.sin(t*.0001)*.08;orb.scale.setScalar(1+Math.sin(t*.001)*.018);renderer.render(scene,camera)}
+function animate(t){requestAnimationFrame(animate);rotX+=(targetX-rotX)*.055;rotY+=(targetY-rotY)*.055;core.rotation.x=rotX+Math.sin(t*.00025)*.08;core.rotation.y=rotY+t*.00012;orb.scale.setScalar(1+Math.sin(t*.001)*.018);renderer.render(scene,camera)}
 animate(0);
 </script>
 <script>
