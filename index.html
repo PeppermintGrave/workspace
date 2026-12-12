@@ -92,11 +92,11 @@ h1{font-size:clamp(42px,6vw,78px);line-height:.98;letter-spacing:-.07em;margin:2
 </section>
 
 <section class="section" id="music">
-  <div class="section-head"><div><h2>Music archive</h2><p>Original tracks by PeppermintGrave. Select a local audio file to listen here.</p></div><span class="tag">02 / SOUND</span></div>
+  <div class="section-head"><div><h2>Music archive</h2><p>Original tracks by PeppermintGrave. Choose any track to stream it directly.</p></div><span class="tag">02 / SOUND</span></div>
   <div class="card" style="margin-bottom:13px">
-    <div class="card-top"><div><h3>Local listening deck</h3><p>Audio files are not hosted in this workspace. Load your own MP3, WAV or OGG files from your device; playback stays local to your browser.</p></div><div class="card-icon">♫</div></div>
-    <div class="music-tools"><label class="btn file-label">＋ Load audio files<input id="audioFiles" type="file" accept="audio/*" multiple></label><span class="tiny" id="audioStatus">NO AUDIO LOADED</span></div>
-    <div id="audioNow" class="tiny">SELECT A TRACK BELOW, THEN LOAD ITS AUDIO FILE</div><audio id="audioPlayer" controls preload="none"></audio>
+    <div class="card-top"><div><h3>PeppermintGrave player</h3><p>Stream the original tracks hosted in the PeppermintMusic repository.</p></div><div class="card-icon">♫</div></div>
+    <div id="audioNow" class="tiny">SELECT A TRACK TO BEGIN PLAYBACK</div>
+    <audio id="audioPlayer" controls preload="none"></audio>
   </div>
   <div class="track-list" id="trackList"></div>
 </section>
@@ -138,7 +138,7 @@ h1{font-size:clamp(42px,6vw,78px);line-height:.98;letter-spacing:-.07em;margin:2
 </section>
 </div>
 </main>
-<footer class="footer"><span>PEPPERMINTGRAVE ♪ · PERSONAL WORKSPACE</span><span>BUILT FOR CURIOSITY / 2026</span></footer>
+<footer class="footer"><span>PEPPERMINTGRAVE ♪ · PERSONAL WORKSPACE</span><span>© 2026 PeppermintGrave • All Rights Reserved</span></footer>
 </div>
 <div class="toast" id="toast">Copied to clipboard</div>
 
@@ -171,11 +171,37 @@ function animate(t){requestAnimationFrame(animate);rotX+=(targetX-rotX)*.055;rot
 animate(0);
 </script>
 <script>
-const tracks=["Paper Moons","When the Night Learns Your Name","Old Notebook","When You Still Knew Me","Where the Silence Grows","Where the Daylight Ends","From the Other Side of the Screen","Still Here","Static Skies","Mosslight Drift"];
+const tracks=[
+  {name:"Paper Moons",file:"paper-moons.mp3"},
+  {name:"When the Night Learns Your Name",file:"when-the-night-learns-your-name.mp3"},
+  {name:"Old Notebook",file:"old-notebook.mp3"},
+  {name:"When You Still Knew Me",file:"when-you-still-knew-me.mp3"},
+  {name:"Where the Silence Grows",file:"where-the-silence-grows.mp3"},
+  {name:"Where the Daylight Ends",file:"where-the-daylight-ends.mp3"},
+  {name:"From the Other Side of the Screen",file:"from-the-other-side-of-the-screen.mp3"},
+  {name:"Still Here",file:"still-here.mp3"},
+  {name:"Static Skies",file:"static-skies.mp3"},
+  {name:"Mosslight Drift",file:"mosslight-drift.mp3"}
+];
+const audioBase="https://raw.githubusercontent.com/PeppermintGrave/PeppermintMusic/main/audio/";
 const trackList=document.getElementById('trackList');
-tracks.forEach((name,i)=>{const row=document.createElement('div');row.className='track';row.innerHTML=`<span class="track-index">${String(i+1).padStart(2,'0')}</span><span class="track-name"></span><small>ORIGINAL</small><button class="track-play" aria-label="Select ${name}">↗</button>`;row.querySelector('.track-name').textContent=name;row.querySelector('button').addEventListener('click',()=>{document.getElementById('audioNow').textContent='SELECTED: '+name.toUpperCase()+' · LOAD THE MATCHING AUDIO FILE ABOVE';document.getElementById('audioFiles').click()});trackList.appendChild(row)});
-const audio=document.getElementById('audioPlayer');let urls=[];
-document.getElementById('audioFiles').addEventListener('change',e=>{urls.forEach(URL.revokeObjectURL);urls=[];const files=[...e.target.files];if(!files.length)return;urls=files.map(f=>URL.createObjectURL(f));audio.src=urls[0];audio.load();document.getElementById('audioStatus').textContent=files.length+' FILE(S) LOADED';document.getElementById('audioNow').textContent='NOW READY: '+files[0].name.toUpperCase()});
+const audio=document.getElementById('audioPlayer');
+tracks.forEach((track,i)=>{
+  const row=document.createElement('div');
+  row.className='track';
+  row.innerHTML=`<span class="track-index">${String(i+1).padStart(2,'0')}</span><span class="track-name"></span><small>ORIGINAL</small><button class="track-play" aria-label="Play ${track.name}">▶</button>`;
+  row.querySelector('.track-name').textContent=track.name;
+  row.querySelector('button').addEventListener('click',()=>{
+    const source=audioBase+track.file;
+    if(audio.src!==source){audio.src=source;audio.load()}
+    document.getElementById('audioNow').textContent='NOW PLAYING: '+track.name.toUpperCase();
+    audio.play().catch(()=>{document.getElementById('audioNow').textContent='READY: '+track.name.toUpperCase()+' · PRESS PLAY IN THE PLAYER'});
+    trackList.querySelectorAll('.track').forEach(item=>item.classList.remove('playing'));
+    row.classList.add('playing');
+  });
+  trackList.appendChild(row);
+});
+audio.addEventListener('ended',()=>{const current=tracks.findIndex(t=>audio.src===audioBase+t.file);if(current>=0&&current<tracks.length-1)trackList.children[current+1].querySelector('button').click()});
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
 function copy(s){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(s).then(()=>showToast('Copied to clipboard')).catch(()=>showToast('Copy unavailable in this browser'));else showToast('Clipboard unavailable')}
 document.getElementById('copyHandle').onclick=()=>copy('PeppermintGrave ♪');
